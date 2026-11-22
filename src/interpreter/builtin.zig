@@ -143,7 +143,7 @@ const handlers = struct {
     // fs
     // ---------------------------------------------------------------------------------------
 
-    fn exists(self: *Runtime, ctx: Context, args: []const Value, _: *const Type) Error!Value {
+    fn @"fs/exists"(self: *Runtime, ctx: Context, args: []const Value, _: *const Type) Error!Value {
         const path = args[0].string;
 
         const access_result = ctx.cwd.access(self.io, path, .{ .read = true });
@@ -156,7 +156,7 @@ const handlers = struct {
         return .{ .bool = result };
     }
 
-    fn read(self: *Runtime, ctx: Context, args: []const Value, return_type: *const Type) Error!Value {
+    fn @"fs/read"(self: *Runtime, ctx: Context, args: []const Value, return_type: *const Type) Error!Value {
         const path = args[0].string;
 
         const content = ctx.cwd.readFileAlloc(
@@ -179,7 +179,7 @@ const handlers = struct {
         );
     }
 
-    fn glob(self: *Runtime, ctx: Context, args: []const Value, _: *const Type) Error!Value {
+    fn @"fs/glob"(self: *Runtime, ctx: Context, args: []const Value, _: *const Type) Error!Value {
         const pattern = args[0].string;
 
         var it = globs.iterate(
@@ -214,12 +214,12 @@ const handlers = struct {
         };
     }
 
-    fn basename(_: *Runtime, _: Context, args: []const Value, _: *const Type) Error!Value {
+    fn @"fs/basename"(_: *Runtime, _: Context, args: []const Value, _: *const Type) Error!Value {
         const path = args[0].string;
         return .{ .string = std.fs.path.basename(path) };
     }
 
-    fn join_path(self: *Runtime, ctx: Context, args: []const Value, _: *const Type) Error!Value {
+    fn @"fs/join_path"(self: *Runtime, ctx: Context, args: []const Value, _: *const Type) Error!Value {
         const paths = args[0].list;
 
         const temp_buffer: [][]const u8 = try self.allocator.alloc([]const u8, paths.items.len);
@@ -234,7 +234,7 @@ const handlers = struct {
         };
     }
 
-    fn is_file(self: *Runtime, ctx: Context, args: []const Value, _: *const Type) Error!Value {
+    fn @"fs/is_file"(self: *Runtime, ctx: Context, args: []const Value, _: *const Type) Error!Value {
         const path = args[0].string;
 
         const stat = ctx.cwd.statFile(
@@ -246,7 +246,7 @@ const handlers = struct {
         return .{ .bool = stat.kind == .file };
     }
 
-    fn is_dir(self: *Runtime, ctx: Context, args: []const Value, _: *const Type) Error!Value {
+    fn @"fs/is_dir"(self: *Runtime, ctx: Context, args: []const Value, _: *const Type) Error!Value {
         const path = args[0].string;
 
         const stat = ctx.cwd.statFile(
@@ -381,7 +381,7 @@ const handlers = struct {
     // collections
     // ---------------------------------------------------------------------------------------
 
-    fn any(self: *Runtime, ctx: Context, args: []const Value, _: *const Type) Error!Value {
+    fn @"collections/any"(self: *Runtime, ctx: Context, args: []const Value, _: *const Type) Error!Value {
         const list = args[0].list;
 
         const test_fn = args[1].lambda.instance;
@@ -401,7 +401,7 @@ const handlers = struct {
         return .{ .bool = false };
     }
 
-    fn all(self: *Runtime, ctx: Context, args: []const Value, _: *const Type) Error!Value {
+    fn @"collections/all"(self: *Runtime, ctx: Context, args: []const Value, _: *const Type) Error!Value {
         const list = args[0].list;
 
         const test_fn = args[1].lambda.instance;
@@ -421,7 +421,7 @@ const handlers = struct {
         return .{ .bool = true };
     }
 
-    fn reduce(self: *Runtime, ctx: Context, args: []const Value, _: *const Type) Error!Value {
+    fn @"collections/reduce"(self: *Runtime, ctx: Context, args: []const Value, _: *const Type) Error!Value {
         const list = args[0].list;
         var value = args[1];
         const func = args[2].lambda.instance;
@@ -438,7 +438,7 @@ const handlers = struct {
         return value;
     }
 
-    fn iterate(self: *Runtime, ctx: Context, args: []const Value, result_type: *const Type) Error!Value {
+    fn @"collections/iterate"(self: *Runtime, ctx: Context, args: []const Value, result_type: *const Type) Error!Value {
         const init = args[0];
         const count = Runtime.integerize(args[1].number);
 
@@ -504,7 +504,7 @@ const handlers = struct {
         return fns.PosResult.ok(ctx.arena(), return_type, list.items[list.items.len - 1]);
     }
 
-    fn unique(_: *Runtime, ctx: Context, args: []const Value, _: *const Type) Error!Value {
+    fn @"collections/unique"(_: *Runtime, ctx: Context, args: []const Value, _: *const Type) Error!Value {
         const list = args[0].list;
 
         var set: std.HashMapUnmanaged(Value, bool, Value.MapContext, 80) = .empty;
@@ -528,7 +528,7 @@ const handlers = struct {
         };
     }
 
-    fn sort(self: *Runtime, ctx: Context, args: []const Value, _: *const Type) Error!Value {
+    fn @"collections/sort"(self: *Runtime, ctx: Context, args: []const Value, _: *const Type) Error!Value {
         const list = args[0].list;
         const cmp_fn = args[1].lambda.instance;
 
@@ -623,7 +623,7 @@ const handlers = struct {
     }
 
     // when sep is "" split on chars
-    fn split(_: *Runtime, ctx: Context, args: []const Value, _: *const Type) Error!Value {
+    fn @"strings/split"(_: *Runtime, ctx: Context, args: []const Value, _: *const Type) Error!Value {
         const str = args[0].string;
         const sep = args[1].string;
 
@@ -667,7 +667,7 @@ const handlers = struct {
         };
     }
 
-    fn join(_: *Runtime, ctx: Context, args: []const Value, _: *const Type) Error!Value {
+    fn @"strings/join"(_: *Runtime, ctx: Context, args: []const Value, _: *const Type) Error!Value {
         const strings = args[0].list;
         const sep = args[1].string;
 
@@ -704,7 +704,7 @@ const handlers = struct {
         };
     }
 
-    fn lower(_: *Runtime, ctx: Context, args: []const Value, _: *const Type) Error!Value {
+    fn @"strings/lower"(_: *Runtime, ctx: Context, args: []const Value, _: *const Type) Error!Value {
         const str = args[0].string;
 
         const out = try std.ascii.allocLowerString(ctx.arena(), str);
@@ -714,7 +714,7 @@ const handlers = struct {
         };
     }
 
-    fn upper(_: *Runtime, ctx: Context, args: []const Value, _: *const Type) Error!Value {
+    fn @"strings/upper"(_: *Runtime, ctx: Context, args: []const Value, _: *const Type) Error!Value {
         const str = args[0].string;
 
         const out = try std.ascii.allocUpperString(ctx.arena(), str);
@@ -724,7 +724,7 @@ const handlers = struct {
         };
     }
 
-    fn contains(_: *Runtime, _: Context, args: []const Value, _: *const Type) Error!Value {
+    fn @"strings/contains"(_: *Runtime, _: Context, args: []const Value, _: *const Type) Error!Value {
         const str = args[0].string;
         const sub = args[1].string;
 
@@ -733,7 +733,7 @@ const handlers = struct {
         };
     }
 
-    fn starts_with(_: *Runtime, _: Context, args: []const Value, _: *const Type) Error!Value {
+    fn @"strings/starts_with"(_: *Runtime, _: Context, args: []const Value, _: *const Type) Error!Value {
         const str = args[0].string;
         const sub = args[1].string;
 
@@ -742,7 +742,7 @@ const handlers = struct {
         };
     }
 
-    fn ends_with(_: *Runtime, _: Context, args: []const Value, _: *const Type) Error!Value {
+    fn @"strings/ends_with"(_: *Runtime, _: Context, args: []const Value, _: *const Type) Error!Value {
         const str = args[0].string;
         const sub = args[1].string;
 
@@ -818,7 +818,7 @@ const handlers = struct {
         );
     }
 
-    fn lines(_: *Runtime, ctx: Context, args: []const Value, _: *const Type) Error!Value {
+    fn @"strings/lines"(_: *Runtime, ctx: Context, args: []const Value, _: *const Type) Error!Value {
         const str = args[0].string;
 
         var items: std.ArrayList(Value) = .empty;
@@ -845,35 +845,21 @@ const handlers = struct {
         };
     }
 
-    fn trim(_: *Runtime, _: Context, args: []const Value, _: *const Type) Error!Value {
+    fn @"strings/trim"(_: *Runtime, _: Context, args: []const Value, _: *const Type) Error!Value {
         return .{
             .string = std.mem.trim(u8, args[0].string, args[1].string),
         };
     }
 
-    fn trim_start(_: *Runtime, _: Context, args: []const Value, _: *const Type) Error!Value {
+    fn @"strings/trim_start"(_: *Runtime, _: Context, args: []const Value, _: *const Type) Error!Value {
         return .{
             .string = std.mem.trimStart(u8, args[0].string, args[1].string),
         };
     }
 
-    fn trim_end(_: *Runtime, _: Context, args: []const Value, _: *const Type) Error!Value {
+    fn @"strings/trim_end"(_: *Runtime, _: Context, args: []const Value, _: *const Type) Error!Value {
         return .{
             .string = std.mem.trimEnd(u8, args[0].string, args[1].string),
-        };
-    }
-
-    fn error_message(_: *Runtime, ctx: Context, args: []const Value, _: *const Type) Error!Value {
-        const err = args[0].@"error";
-
-        return .{
-            .string = try ctx.arena().print(
-                "{s}: {s}",
-                .{
-                    err.type.names[err.id],
-                    err.message.?,
-                },
-            ),
         };
     }
 };

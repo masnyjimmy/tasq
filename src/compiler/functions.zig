@@ -119,7 +119,7 @@ pub const RegexResult = ResultType(&.{
 
 const debug_functions: []const Spec = &.{
     .{
-        .name = "error",
+        .id = "error",
         .args = &.{
             .{
                 .name = "message",
@@ -130,7 +130,7 @@ const debug_functions: []const Spec = &.{
         .return_type = .{ .concrete = Type.noreturn },
     },
     .{
-        .name = "print",
+        .id = "print",
         .args = &.{
             .{
                 .name = "message",
@@ -143,7 +143,7 @@ const debug_functions: []const Spec = &.{
 
 const type_cast_functions: []const Spec = &.{
     .{
-        .name = "parse_number",
+        .id = "parse_number",
         .args = &.{
             .{
                 .name = "str",
@@ -156,7 +156,7 @@ const type_cast_functions: []const Spec = &.{
 
 const fs_functions: []const Spec = &.{
     .{
-        .name = "exists",
+        .id = "fs/exists",
         .args = &.{
             .{
                 .name = "path",
@@ -166,7 +166,7 @@ const fs_functions: []const Spec = &.{
         .return_type = .{ .concrete = Type.bool },
     },
     .{
-        .name = "read",
+        .id = "fs/read",
         .args = &.{
             .{
                 .name = "path",
@@ -176,7 +176,7 @@ const fs_functions: []const Spec = &.{
         .return_type = ReadResult.withExpr(.{ .concrete = Type.string }),
     },
     .{
-        .name = "glob",
+        .id = "fs/glob",
         .args = &.{
             .{
                 .name = "pattern",
@@ -188,7 +188,7 @@ const fs_functions: []const Spec = &.{
         },
     },
     .{
-        .name = "basename",
+        .id = "fs/basename",
         .args = &.{
             .{
                 .name = "path",
@@ -198,7 +198,7 @@ const fs_functions: []const Spec = &.{
         .return_type = .{ .concrete = Type.string },
     },
     .{
-        .name = "join_path",
+        .id = "fs/join_path",
         .args = &.{
             .{
                 .name = "parts",
@@ -208,7 +208,7 @@ const fs_functions: []const Spec = &.{
         .return_type = .{ .concrete = Type.string },
     },
     .{
-        .name = "is_file",
+        .id = "fs/is_file",
         .args = &.{
             .{
                 .name = "path",
@@ -218,7 +218,7 @@ const fs_functions: []const Spec = &.{
         .return_type = .{ .concrete = Type.bool },
     },
     .{
-        .name = "is_dir",
+        .id = "fs/is_dir",
         .args = &.{
             .{
                 .name = "path",
@@ -231,8 +231,7 @@ const fs_functions: []const Spec = &.{
 
 const string_functions: []const Spec = &.{
     .{
-        .name = "len",
-        .unique_name = "strings/len",
+        .id = "strings/len",
         .args = &.{
             .{
                 .name = "str",
@@ -242,7 +241,7 @@ const string_functions: []const Spec = &.{
         .return_type = .{ .concrete = Type.number },
     },
     .{
-        .name = "split",
+        .id = "strings/split",
         .args = &.{
             .{
                 .name = "str",
@@ -256,7 +255,7 @@ const string_functions: []const Spec = &.{
         .return_type = .{ .list = &.{ .concrete = Type.string } },
     },
     .{
-        .name = "join",
+        .id = "strings/join",
         .args = &.{
             .{
                 .name = "strings",
@@ -270,7 +269,7 @@ const string_functions: []const Spec = &.{
         .return_type = .{ .concrete = Type.string },
     },
     .{
-        .name = "lower",
+        .id = "strings/lower",
         .args = &.{
             .{
                 .name = "str",
@@ -280,7 +279,7 @@ const string_functions: []const Spec = &.{
         .return_type = .{ .concrete = Type.string },
     },
     .{
-        .name = "upper",
+        .id = "strings/upper",
         .args = &.{
             .{
                 .name = "str",
@@ -290,7 +289,7 @@ const string_functions: []const Spec = &.{
         .return_type = .{ .concrete = Type.string },
     },
     .{
-        .name = "contains",
+        .id = "strings/contains",
         .args = &.{
             .{
                 .name = "str",
@@ -304,7 +303,7 @@ const string_functions: []const Spec = &.{
         .return_type = .{ .concrete = Type.bool },
     },
     .{
-        .name = "starts_with",
+        .id = "strings/starts_with",
         .args = &.{
             .{
                 .name = "str",
@@ -318,7 +317,7 @@ const string_functions: []const Spec = &.{
         .return_type = .{ .concrete = Type.bool },
     },
     .{
-        .name = "ends_with",
+        .id = "strings/ends_with",
         .args = &.{
             .{
                 .name = "str",
@@ -332,8 +331,7 @@ const string_functions: []const Spec = &.{
         .return_type = .{ .concrete = Type.bool },
     },
     .{
-        .name = "replace",
-        .unique_name = "strings/replace",
+        .id = "strings/replace",
         .args = &.{
             .{
                 .name = "str",
@@ -351,8 +349,7 @@ const string_functions: []const Spec = &.{
         .return_type = .{ .concrete = Type.string },
     },
     .{
-        .name = "at",
-        .unique_name = "strings/at",
+        .id = "strings/at",
         .args = &.{
             .{
                 .name = "str",
@@ -366,8 +363,7 @@ const string_functions: []const Spec = &.{
         .return_type = PosResult.withExpr(.{ .concrete = Type.string }),
     },
     .{
-        .name = "first",
-        .unique_name = "strings/first",
+        .id = "strings/first",
         .args = &.{
             .{
                 .name = "str",
@@ -377,8 +373,7 @@ const string_functions: []const Spec = &.{
         .return_type = PosResult.withExpr(.{ .concrete = Type.string }),
     },
     .{
-        .name = "last",
-        .unique_name = "strings/last",
+        .id = "strings/last",
         .args = &.{
             .{
                 .name = "str",
@@ -388,7 +383,7 @@ const string_functions: []const Spec = &.{
         .return_type = PosResult.withExpr(.{ .concrete = Type.string }),
     },
     .{
-        .name = "lines",
+        .id = "strings/lines",
         .args = &.{
             .{
                 .name = "str",
@@ -398,7 +393,7 @@ const string_functions: []const Spec = &.{
         .return_type = .{ .concrete = .{ .list = &.string } },
     },
     .{
-        .name = "trim",
+        .id = "strings/trim",
         .args = &.{
             .{
                 .name = "str",
@@ -412,7 +407,7 @@ const string_functions: []const Spec = &.{
         .return_type = .{ .concrete = .string },
     },
     .{
-        .name = "trim_start",
+        .id = "strings/trim_start",
         .args = &.{
             .{
                 .name = "str",
@@ -426,7 +421,7 @@ const string_functions: []const Spec = &.{
         .return_type = .{ .concrete = .string },
     },
     .{
-        .name = "trim_end",
+        .id = "strings/trim_end",
         .args = &.{
             .{
                 .name = "str",
@@ -443,8 +438,7 @@ const string_functions: []const Spec = &.{
 
 const collections_functions: []const Spec = &.{
     .{
-        .name = "len",
-        .unique_name = "collections/len",
+        .id = "collections/len",
         .args = &.{
             .{
                 .name = "list",
@@ -454,8 +448,7 @@ const collections_functions: []const Spec = &.{
         .return_type = .{ .concrete = Type.number },
     },
     .{
-        .name = "replace",
-        .unique_name = "collections/replace",
+        .id = "collections/replace",
         .args = &.{
             .{
                 .name = "list",
@@ -473,7 +466,7 @@ const collections_functions: []const Spec = &.{
         .return_type = .{ .list = &.{ .generic = "T" } },
     },
     .{
-        .name = "any",
+        .id = "collections/any",
         .args = &.{
             .{
                 .name = "list",
@@ -500,7 +493,7 @@ const collections_functions: []const Spec = &.{
         .return_type = .{ .concrete = Type.bool },
     },
     .{
-        .name = "all",
+        .id = "collections/all",
         .args = &.{
             .{
                 .name = "list",
@@ -527,7 +520,7 @@ const collections_functions: []const Spec = &.{
         .return_type = .{ .concrete = Type.bool },
     },
     .{
-        .name = "reduce",
+        .id = "collections/reduce",
         .args = &.{
             .{
                 .name = "list",
@@ -553,7 +546,7 @@ const collections_functions: []const Spec = &.{
         .return_type = .{ .generic = "T" },
     },
     .{
-        .name = "iterate",
+        .id = "collections/iterate",
         .args = &.{
             .{
                 .name = "init",
@@ -577,10 +570,8 @@ const collections_functions: []const Spec = &.{
         },
         .return_type = .{ .list = &.{ .generic = "T" } },
     },
-
     .{
-        .name = "at",
-        .unique_name = "collections/at",
+        .id = "collections/at",
         .args = &.{
             .{
                 .name = "list",
@@ -594,8 +585,7 @@ const collections_functions: []const Spec = &.{
         .return_type = PosResult.withExpr(.{ .generic = "T" }),
     },
     .{
-        .name = "first",
-        .unique_name = "collections/first",
+        .id = "collections/first",
         .args = &.{
             .{
                 .name = "list",
@@ -605,8 +595,7 @@ const collections_functions: []const Spec = &.{
         .return_type = PosResult.withExpr(.{ .generic = "T" }),
     },
     .{
-        .name = "last",
-        .unique_name = "collections/last",
+        .id = "collections/last",
         .args = &.{
             .{
                 .name = "list",
@@ -616,7 +605,7 @@ const collections_functions: []const Spec = &.{
         .return_type = PosResult.withExpr(.{ .generic = "T" }),
     },
     .{
-        .name = "unique",
+        .id = "collections/unique",
         .args = &.{
             .{
                 .name = "list",
@@ -626,7 +615,7 @@ const collections_functions: []const Spec = &.{
         .return_type = .{ .list = &.{ .generic = "T" } },
     },
     .{
-        .name = "sort",
+        .id = "collections/sort",
         .args = &.{
             .{
                 .name = "list",
@@ -649,7 +638,7 @@ const collections_functions: []const Spec = &.{
 
 const misc_functions: []const Spec = &.{
     .{
-        .name = "env",
+        .id = "env",
         .args = &.{
             .{
                 .name = "key",
@@ -659,32 +648,32 @@ const misc_functions: []const Spec = &.{
         .return_type = EnvResult.withExpr(.{ .concrete = Type.string }),
     },
     .{
-        .name = "os",
+        .id = "os",
         .args = &.{},
         .return_type = .{ .concrete = Type.string },
     },
     .{
-        .name = "cwd",
+        .id = "cwd",
         .args = &.{},
         .return_type = .{ .concrete = Type.string },
     },
     .{
-        .name = "arch",
+        .id = "arch",
         .args = &.{},
         .return_type = .{ .concrete = Type.string },
     },
     .{
-        .name = "invokation_dir",
+        .id = "invokation_dir",
         .args = &.{},
         .return_type = .{ .concrete = Type.string },
     },
     .{
-        .name = "status_code",
+        .id = "status_code",
         .args = &.{},
         .return_type = .{ .concrete = Type.number },
     },
     .{
-        .name = "which",
+        .id = "which",
         .args = &.{
             .{
                 .name = "name",
@@ -697,7 +686,7 @@ const misc_functions: []const Spec = &.{
 
 const input_functions: []const Spec = &.{
     .{
-        .name = "input",
+        .id = "input",
         .args = &.{
             .{
                 .name = "text",
@@ -734,82 +723,58 @@ pub const definitions = Functions(
 );
 
 fn Functions(comptime specs: []const Spec) type {
-    @setEvalBranchQuota(6_000); // it may need to be adjusted if functions are added
+    @setEvalBranchQuota(10_000); // it may need to be adjusted if functions are added
 
-    const EnumTag = enums.FitUnsigned(specs.len);
-
-    // One tag per call name; overloads share a tag so `resolve` can compare with `==`.
-    const FnIdent = blk: {
-        var unique_names: [specs.len][]const u8 = undefined;
+    const tables = blk: {
+        var ids: [specs.len][]const u8 = undefined;
+        var unique: [specs.len][]const u8 = undefined;
+        var name_index: [specs.len]usize = undefined; // spec -> index into `unique`
         var unique_count: usize = 0;
 
-        outer: for (specs) |spec| {
-            for (unique_names[0..unique_count]) |existing| {
-                if (std.mem.eql(u8, existing, spec.name)) continue :outer;
-            }
-            unique_names[unique_count] = spec.name;
-            unique_count += 1;
-        }
-
-        const values = ct.iter(EnumTag, unique_count);
-
-        break :blk @Enum(
-            EnumTag,
-            .exhaustive,
-            unique_names[0..unique_count],
-            &values,
-        );
-    };
-
-    // For each spec (by original index), which call-name tag (FnIdent) it maps to.
-    const spec_to_ident: [specs.len]FnIdent = blk: {
-        var unique_names: [specs.len][]const u8 = undefined;
-        var unique_count: usize = 0;
-        var idents: [specs.len]FnIdent = undefined;
-
-        for (specs, 0..) |spec, spec_idx| {
-            var found: ?usize = null;
-            for (unique_names[0..unique_count], 0..) |existing, uidx| {
-                if (std.mem.eql(u8, existing, spec.name)) {
-                    found = uidx;
-                    break;
+        for (specs, 0..) |spec, idx| {
+            for (ids[0..idx]) |existing| {
+                if (std.mem.eql(u8, existing, spec.id)) {
+                    @compileError(std.fmt.comptimePrint("duplicate function id: '{s}'", .{spec.id}));
                 }
             }
-            const uidx = found orelse blk2: {
-                unique_names[unique_count] = spec.name;
+            ids[idx] = spec.id;
+
+            const short = spec.nameFromId(); // once per spec, not once per comparison
+
+            name_index[idx] = for (unique[0..unique_count], 0..) |existing, u| {
+                if (std.mem.eql(u8, existing, short)) break u;
+            } else new: {
+                unique[unique_count] = short;
                 unique_count += 1;
-                break :blk2 unique_count - 1;
+                break :new unique_count - 1;
             };
-            idents[spec_idx] = @fromBackingInt(@intCast(uidx));
         }
 
-        break :blk idents;
+        break :blk .{
+            .ids = ids,
+            .unique = unique,
+            .unique_count = unique_count,
+            .name_index = name_index,
+        };
     };
 
-    // One tag per overload, named `unique_name orelse name`. No dedup here: two specs with the
-    // same resulting name make `@Enum` fail with a duplicate field error, which is the diagnostic
-    // we want, since overloads must be given a `unique_name`.
-    const FunctionId = blk: {
-        var names: [specs.len][]const u8 = undefined;
-        for (specs, &names) |spec, *out| {
-            out.* = spec.unique_name orelse spec.name;
-        }
+    const unique_count = tables.unique_count;
 
-        const values = ct.iter(EnumTag, specs.len);
+    const EnumTag = enums.FitUnsigned(specs.len);
+    const FnId = @Enum(EnumTag, .exhaustive, &tables.ids, &ct.iter(EnumTag, specs.len));
 
-        break :blk @Enum(
-            EnumTag,
-            .exhaustive,
-            &names,
-            &values,
-        );
-    };
+    const NameEnumTag = lib.enums.FitUnsigned(unique_count);
+    const FnName = @Enum(
+        NameEnumTag,
+        .exhaustive,
+        tables.unique[0..unique_count],
+        &ct.iter(NameEnumTag, unique_count),
+    );
+    const name_map = lib.enums.generateEnumNameMap(FnName);
 
     const Definition = struct {
-        /// unique id
-        id: FunctionId,
-        /// name id
-        ident: FnIdent,
+        id: FnId,
+        name: FnName,
         args: []const Spec.Param,
         return_type: TypeExpr,
     };
@@ -818,27 +783,23 @@ fn Functions(comptime specs: []const Spec) type {
         var defs: [specs.len]Definition = undefined;
 
         for (specs, 0..) |spec, idx| {
-            defs[idx] = def: {
-                var out = ct.copyFields(Definition, spec);
-                // `FunctionId` was built from specs in order, so tag `idx` is this spec's id
-                out.id = @fromBackingInt(@intCast(idx));
-                out.ident = spec_to_ident[idx];
-
-                break :def out;
+            defs[idx] = .{
+                .id = @fromBackingInt(idx),
+                .name = @fromBackingInt(tables.name_index[idx]),
+                .args = spec.args,
+                .return_type = spec.return_type,
             };
         }
         break :blk defs;
     };
 
-    const name_map = enums.generateEnumNameMap(FnIdent);
-
     return struct {
         pub const DefinitionT = Definition;
 
+        pub const NameTag = FnName;
+        pub const Id = FnId;
+
         pub const items = defs;
-
-        pub const Id = FunctionId;
-
         /// Picks the overload of `name` that accepts `args`.
         ///
         /// Overloads are told apart by argument count and by what each argument can be. An
@@ -847,12 +808,12 @@ fn Functions(comptime specs: []const Spec) type {
         /// lambda templates or after an error, where nothing runs) and the result type is only
         /// claimed when every matching overload agrees on it; otherwise it is `unknown`.
         pub fn resolve(allocator: std.mem.Allocator, name: []const u8, args: []const InArg) Error!ResolvedFunction {
-            const ident = name_map.get(name) orelse return Error.UnknownFunction;
+            const name_tag = name_map.get(name) orelse return Error.UnknownFunction;
 
             var chosen: ?ResolvedFunction = null;
 
             for (defs) |def| {
-                if (def.ident != ident)
+                if (def.name != name_tag)
                     continue;
 
                 if (def.args.len != args.len)
@@ -899,10 +860,16 @@ pub const Spec = struct {
         type: TypeExpr,
     };
 
-    name: []const u8,
-    unique_name: ?[]const u8 = null,
+    id: []const u8,
     args: []const Param,
     return_type: TypeExpr,
+
+    pub fn nameFromId(self: *const Spec) []const u8 {
+        return if (std.mem.cutLast(u8, self.id, "/")) |cut|
+            cut.@"1"
+        else
+            self.id;
+    }
 };
 
 pub const InArg = union(enum) {

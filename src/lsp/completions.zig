@@ -380,12 +380,12 @@ pub fn getBuiltinCompletions() []const Completion {
 
         for (functions.definitions.items, &out) |def, *completion| {
             completion.* = .{
-                .label = "@" ++ @tagName(def.ident),
+                .label = "@" ++ @tagName(def.name),
                 .labelDetail = .{
                     .detail = Signature.params(def.args),
                     .description = Signature.typeExpr(def.return_type),
                 },
-                .new_text = "@" ++ @tagName(def.ident),
+                .new_text = "@" ++ @tagName(def.name),
                 .detail = Signature.detail(def),
                 .snippet = Signature.snippet(def),
                 .kind = .Function,
@@ -469,7 +469,7 @@ const Signature = struct {
     /// `@name(${1:a: T},${2:b: U})`, plus a fallback tab stop for fallible builtins.
     fn snippet(comptime def: functions.definitions.DefinitionT) []const u8 {
         comptime {
-            var builder: ct.StringBuilder = .init("@" ++ @tagName(def.ident) ++ "(");
+            var builder: ct.StringBuilder = .init("@" ++ @tagName(def.name) ++ "(");
 
             for (def.args, 0..) |arg, idx| {
                 if (idx != 0) builder.appendRaw(",");
@@ -489,7 +489,7 @@ const Signature = struct {
     /// `@name((a: T, b: U)) -> R`
     fn detail(comptime def: functions.definitions.DefinitionT) []const u8 {
         return std.fmt.comptimePrint("{s}({s}) -> {s}", .{
-            "@" ++ @tagName(def.ident),
+            "@" ++ @tagName(def.name),
             params(def.args),
             typeExpr(def.return_type),
         });
