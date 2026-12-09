@@ -7,11 +7,27 @@ const compiler = @import("compiler");
 
 const TaskError = @import("task.zig").TaskError;
 
-pub fn run(allocator: std.mem.Allocator, io: std.Io, environ: *const std.process.Environ.Map, args: []const []const u8) !void {
+pub fn gracefullExit(err: anyerror) !noreturn {
+    const status: u8 = switch (err) {
+        TaskError.CompilationFailed => 1,
+        TaskError.TaskNotFound => 2,
+        else => return err,
+    };
+
+    std.process.exit(status);
+}
+
+pub fn run(
+    allocator: std.mem.Allocator,
+    io: std.Io,
+    environ: *const std.process.Environ.Map,
+    args: []const []const u8,
+) !void {
     var buffer: [4096]u8 = undefined;
 
     var stdout = std.Io.File.stdout();
     var stdout_writer = stdout.writer(io, &buffer);
+    defer stdout_writer.flush() catch unreachable;
 
     var printer = conzole.terminal.Printer.initConfig(
         &stdout_writer.interface,
@@ -48,8 +64,6 @@ pub fn run(allocator: std.mem.Allocator, io: std.Io, environ: *const std.process
         => {
             try printer.printStyled(allocator, .{ .fg = .bright_red }, "{f}\n", .{diag});
         },
-        else => err,
+        else => return err,
     };
-
-    try stdout_writer.flush();
 }

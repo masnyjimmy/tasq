@@ -31,12 +31,12 @@ pub fn main(init: std.process.Init) !void {
         else => {},
     }
 
-    try cli.run(
+    cli.run(
         init.gpa,
         init.io,
         init.environ_map,
         args,
-    );
+    ) catch |err| try cli.gracefullExit(err);
 }
 
 // const std = @import("std");
