@@ -682,6 +682,14 @@ const misc_functions: []const Spec = &.{
         },
         .return_type = EnvResult.withExpr(.{ .concrete = Type.string }),
     },
+    .{
+        .id = "quote",
+        .args = &.{.{
+            .name = "argv",
+            .type = .{ .concrete = .{ .list = &.string } },
+        }},
+        .return_type = .{ .concrete = .string },
+    },
 };
 
 const input_functions: []const Spec = &.{

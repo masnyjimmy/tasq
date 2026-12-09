@@ -342,6 +342,33 @@ const handlers = struct {
         );
     }
 
+    fn quote(_: *Runtime, ctx: Context, args: []const Value, _: *const Type) Error!Value {
+        var builder: std.Io.Writer.Allocating = .init(ctx.arena());
+        const writer = &builder.writer;
+
+        const list = args[0].list;
+        for (list.items, 0..) |item, idx| {
+            if (idx != 0)
+                try writer.writeByte(' ');
+
+            const string = item.string;
+
+            const has_white = std.mem.findAny(u8, string, &std.ascii.whitespace) != null;
+
+            if (has_white and string[0] != '"')
+                try writer.writeByte('"');
+
+            try writer.writeAll(string);
+
+            if (has_white and string[string.len - 1] != '"')
+                try writer.writeByte('"');
+        }
+
+        return .{
+            .string = builder.written(),
+        };
+    }
+
     fn input(self: *Runtime, ctx: Context, args: []const Value, return_type: *const Type) Error!Value {
         const text = args[0].string;
         try self.printer.printStyled(
