@@ -42,6 +42,15 @@ fn RunTask(ctx: *const Context) !void {
     const task = ctx.args[0];
     const args = ctx.args[1..];
 
+    if (std.mem.cutSuffix(u8, task, "?")) |val| {
+        try task_mod.printTaskUsage(
+            &ctx.app,
+            ctx.getValueT("file", .string) orelse DEFAULT_FILEPATH,
+            val,
+        );
+        return;
+    }
+
     try task_mod.runTask(
         &ctx.app,
         ctx.getValueT("file", .string) orelse DEFAULT_FILEPATH,

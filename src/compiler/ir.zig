@@ -23,6 +23,40 @@ const TaskId = @import("taskId.zig");
 /// compiled settings
 pub const Options = opt.Options;
 
+pub const TaskIterator = struct {
+    file: *const File,
+    group_idx: ?usize,
+    current_group: []*Task,
+    task_idx: usize,
+
+    pub fn next(self: *TaskIterator) ?*Task {
+        if (self.task_idx >= self.current_group.len) {
+            if (!self.nextGroup())
+                return null;
+        }
+
+        const task = self.current_group[self.task_idx];
+        self.task_idx += 1;
+        return task;
+    }
+
+    fn nextGroup(self: *TaskIterator) bool {
+        const nextGroupIdx = if (self.group_idx) |idx|
+            idx + 1
+        else
+            0;
+
+        if (nextGroupIdx >= self.file.groups.len) {
+            return false;
+        }
+
+        self.group_idx = nextGroupIdx;
+        self.current_group = self.file.groups[nextGroupIdx].tasks;
+        self.task_idx = 0;
+        return true;
+    }
+};
+
 pub const File = struct {
     scope: *Scope,
     options: Options,
@@ -51,6 +85,15 @@ pub const File = struct {
         }
 
         return null;
+    }
+
+    pub fn taskIter(self: *const File) TaskIterator {
+        return .{
+            .file = self,
+            .current_group = self.tasks,
+            .group_idx = null,
+            .task_idx = 0,
+        };
     }
 };
 

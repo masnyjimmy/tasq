@@ -414,11 +414,7 @@ fn printParamRows(
 
 pub fn printTaskUsage(ctx: *const Context, source_filepath: []const u8, task_id: []const u8) !void {
     const file = try compileRunfile(ctx, source_filepath);
-
-    const task = file.findTask(.parse(task_id)) orelse {
-        try ctx.printer.printStyled(ctx.allocator, style.err, "Task '{s}' not found\n", .{task_id});
-        return TaskError.TaskNotFound;
-    };
+    const task = try findTask(ctx, file, task_id);
 
     const p = ctx.printer;
 
@@ -834,15 +830,7 @@ const TaskArgumentParser = struct {
 pub fn runTask(ctx: *const Context, source_filepath: []const u8, task_id: []const u8, args: []const []const u8) !void {
     const file = try compileRunfile(ctx, source_filepath);
 
-    const task = file.findTask(.parse(task_id)) orelse {
-        try ctx.printer.printStyled(
-            ctx.allocator,
-            style.err,
-            "Task '{s}' not found\n",
-            .{task_id},
-        );
-        return TaskError.TaskNotFound;
-    };
+    const task = try findTask(ctx, file, task_id);
 
     var runtime = try buildRuntime(ctx, file);
     defer runtime.deinit();
@@ -958,4 +946,51 @@ fn compileExpression(
     );
 
     return result.expr;
+}
+
+fn findTask(ctx: *const Context, file: *const ir.File, task_id: []const u8) !*ir.Task {
+    return file.findTask(.parse(task_id)) orelse {
+        try ctx.printer.printStyled(
+            ctx.allocator,
+            style.err,
+            "Task '{s}' not found\n",
+            .{task_id},
+        );
+
+        const close = try collectClose(ctx.allocator, file, task_id);
+
+        if (close.len > 0) {
+            try ctx.printer.printStyled(ctx.allocator, style.notice, "Did you mean?:\n", .{});
+            ctx.printer.indent();
+            for (close) |c| {
+                try ctx.printer.printStyled(ctx.allocator, style.notice, "{s}\n", .{c});
+            }
+            ctx.printer.detend();
+        }
+
+        return TaskError.TaskNotFound;
+    };
+}
+
+pub fn collectClose(allocator: std.mem.Allocator, file: *const ir.File, name: []const u8) ![]const []const u8 {
+    const LIMIT = 0.55;
+
+    var close: std.ArrayList([]const u8) = .empty;
+
+    var matcher: lib.strings.Matcher = try .init(allocator, name, .{});
+    var it = file.taskIter();
+
+    while (it.next()) |task| {
+        if (matcher.scoreAtLeast(task.name, LIMIT)) |_| {
+            try close.append(
+                allocator,
+                if (task.group) |g|
+                    try allocator.print("{s}::{s}", .{ g.name orelse "", task.name })
+                else
+                    try allocator.print("{s}", .{task.name}),
+            );
+        }
+    }
+
+    return close.toOwnedSlice(allocator);
 }
