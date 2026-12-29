@@ -43,11 +43,20 @@ fn RunTask(ctx: *const Context) !void {
     const args = ctx.args[1..];
 
     if (std.mem.cutSuffix(u8, task, "?")) |val| {
-        try task_mod.printTaskUsage(
-            &ctx.app,
-            ctx.getValueT("file", .string) orelse DEFAULT_FILEPATH,
-            val,
-        );
+        if (val.len == 0) {
+            try task_mod.printTasksList(
+                &ctx.app,
+                ctx.getValueT("file", .string) orelse DEFAULT_FILEPATH,
+                .default,
+            );
+        } else {
+            try task_mod.printTaskUsage(
+                &ctx.app,
+                ctx.getValueT("file", .string) orelse DEFAULT_FILEPATH,
+                val,
+            );
+        }
+
         return;
     }
 
@@ -82,10 +91,18 @@ fn ShowUsage(ctx: *const Context) !void {
 }
 
 fn RunList(ctx: *const Context) !void {
-    try task_mod.printTasksList(
-        &ctx.app,
-        ctx.getValueT("file", .string) orelse DEFAULT_FILEPATH,
-    );
+    const format = ctx.getValueT("format", .string) orelse "default";
+
+    const map = lib.enums.generateEnumNameMap(task_mod.TaskListFormat);
+
+    switch (map.get(format).?) {
+        .default => try task_mod.printTasksList(
+            &ctx.app,
+            ctx.getValueT("file", .string) orelse DEFAULT_FILEPATH,
+            .default,
+        ),
+        else => unreachable,
+    }
 }
 
 fn RunLsp(ctx: *const Context) !void {
@@ -257,11 +274,24 @@ pub fn buildCommand(allocator: std.mem.Allocator) !*Command {
         .run = .set(PrintVersion),
     });
 
-    _ = try rootCmd.createSub(.{
+    var listCmd = try rootCmd.createSub(.{
         .name = "--list",
         .brief = "Display list of tasks",
         .run = .set(RunList),
     });
+
+    try listCmd.addFlag(
+        .{
+            .name = "format",
+            .brief = std.fmt.comptimePrint("selects output format ({s})", .{
+                comptime lib.@"comptime".join(
+                    std.meta.fieldNames(task_mod.TaskListFormat),
+                    "|",
+                ),
+            }),
+        },
+        .string,
+    );
 
     _ = try rootCmd.createSub(.{
         .name = "--usage",

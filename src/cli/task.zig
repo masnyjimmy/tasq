@@ -19,6 +19,9 @@ const lib = @import("lib");
 
 const Context = @import("Context.zig");
 
+/// output of the `list` command (imports this file back for `style` and the shared helpers)
+const list_section = @import("list_section.zig");
+
 pub const TaskError = error{
     TaskNotFound,
     CompilationFailed,
