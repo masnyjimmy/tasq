@@ -29,40 +29,38 @@ pub const TaskError = error{
 
 /// All colors / text styles used by the list and usage output live here,
 /// so the look can be changed in one place.
-const style = struct {
+pub const style = struct {
     // generic
-    const err: Style = .{ .fg = .bright_red };
-    const head: Style = .{
+    pub const err: Style = .{ .fg = .bright_red };
+    pub const head: Style = .{
         .fg = .bright_yellow,
         .bold = true,
     };
-    const body: Style = .{ .fg = .bright_cyan };
-    const option_name: Style = .{ .fg = .bright_green };
-    const desc: Style = .{
+    pub const body: Style = .{ .fg = .bright_cyan };
+    pub const option_name: Style = .{ .fg = .bright_green };
+    pub const desc: Style = .{
         .fg = .bright_blue,
     };
-    const notice: Style = .{ .fg = .bright_yellow };
+    pub const notice: Style = .{ .fg = .bright_yellow };
 
     // tasks list
-    const list_title: Style = .{ .fg = .white, .bold = true };
-    const task_name: Style = .{ .fg = .green };
-    const task_positional: Style = .{ .fg = .bright_cyan };
-    const task_desc: Style = .{ .fg = .white };
-    const group_name: Style = .{ .fg = .yellow, .bold = true };
-    const group_desc: Style = .{ .fg = .white };
+    pub const list_title: Style = .{ .fg = .white, .bold = true };
+    pub const task_name: Style = .{ .fg = .green };
+    pub const task_positional: Style = .{ .fg = .bright_cyan };
+    pub const task_desc: Style = .{ .fg = .white };
+    pub const group_name: Style = .{ .fg = .yellow, .bold = true };
+    pub const group_desc: Style = .{ .fg = .white };
+    pub const list_options_label: Style = .{ .fg = .bright_blue };
 
     // requirements (list + usage)
-    const requires_label: Style = .{ .fg = .bright_yellow };
-    const requires: Style = .{ .fg = .yellow };
+    pub const requires_label: Style = .{ .fg = .bright_yellow };
+    pub const requires: Style = .{ .fg = .yellow };
 
     // usage
-    const positional_name: Style = .{ .fg = .bright_cyan };
-    const type_name: Style = .{ .fg = .bright_cyan };
-    const meta: Style = .{ .fg = .yellow };
+    pub const positional_name: Style = .{ .fg = .bright_cyan };
+    pub const type_name: Style = .{ .fg = .bright_cyan };
+    pub const meta: Style = .{ .fg = .yellow };
 };
-
-/// spaces between the longest "name positional.." signature and its description in `list`
-const LIST_DESC_GAP = 4;
 
 /// spaces between columns (name | type | description) in `usage`
 const PARAM_COL_GAP = 2;
@@ -111,11 +109,11 @@ pub fn compileRunfile(ctx: *const Context, source_filepath: []const u8) !*const 
 }
 
 // ---------------------------------------------------------------------------
-// shared helpers
+// shared helpers (also used by list_section.zig)
 // ---------------------------------------------------------------------------
 
 /// Leading positional arguments of a task (positionals always come first).
-fn positionalArgs(task: *const ir.Task) []const *ir.Argument {
+pub fn positionalArgs(task: *const ir.Task) []const *ir.Argument {
     var count: usize = 0;
 
     for (task.args) |arg| {
@@ -128,27 +126,6 @@ fn positionalArgs(task: *const ir.Task) []const *ir.Argument {
     return task.args[0..count];
 }
 
-/// Printed width of "name pos1 pos2 ..." (without any styling).
-fn signatureWidth(task: *const ir.Task) usize {
-    var w: usize = task.name.len;
-
-    for (positionalArgs(task)) |arg| {
-        w += 1 + arg.name.len;
-    }
-
-    return w;
-}
-
-fn maxSignatureWidth(tasks: anytype) usize {
-    var max: usize = 0;
-
-    for (tasks) |task| {
-        max = @max(max, signatureWidth(task));
-    }
-
-    return max;
-}
-
 /// Prints one indented line: "\n" + formatted text.
 fn printLine(ctx: *const Context, st: Style, comptime fmt: []const u8, args: anytype) !void {
     ctx.printer.indent();
@@ -157,7 +134,7 @@ fn printLine(ctx: *const Context, st: Style, comptime fmt: []const u8, args: any
     try ctx.printer.printStyled(ctx.allocator, st, "\n" ++ fmt, args);
 }
 
-fn printSpaces(ctx: *const Context, count: usize) !void {
+pub fn printSpaces(ctx: *const Context, count: usize) !void {
     try ctx.printer.print(ctx.allocator, "{[pad]s: <[width]}", .{
         .pad = "",
         .width = count,
@@ -168,81 +145,17 @@ fn printSpaces(ctx: *const Context, count: usize) !void {
 // list
 // ---------------------------------------------------------------------------
 
-/// Prints:
-///   name pos1 pos2    description
-///                     requires: prog1, prog2
-fn printListedTask(ctx: *const Context, task: *const ir.Task, signature_col_width: usize) !void {
-    const p = ctx.printer;
+pub const TaskListFormat = enum {
+    default,
+    json,
+};
 
-    p.indent();
-    defer p.detend();
-
-    const desc_col = signature_col_width + LIST_DESC_GAP;
-
-    // signature
-    try p.printStyled(ctx.allocator, style.task_name, "\n{s}", .{task.name});
-
-    for (positionalArgs(task)) |arg| {
-        try p.printStyled(ctx.allocator, style.task_positional, " {s}", .{arg.name});
-    }
-
-    // description (aligned)
-    if (task.desc) |desc| {
-        try printSpaces(ctx, desc_col - signatureWidth(task));
-        try p.printStyled(ctx.allocator, style.task_desc, "{s}", .{desc});
-    }
-}
-
-pub fn printTasksList(ctx: *const Context, source_filepath: []const u8) !void {
+pub fn printTasksList(ctx: *const Context, source_filepath: []const u8, format: TaskListFormat) !void {
     const file = try compileRunfile(ctx, source_filepath);
 
-    const p = ctx.printer;
+    if (format == .json) {}
 
-    // consider moving task reading into ir.File
-    const tasks = try file.scope.readTasks(ctx.allocator);
-    defer ctx.allocator.free(tasks);
-
-    const groups = try file.scope.readGroups(ctx.allocator);
-    defer ctx.allocator.free(groups);
-
-    if (tasks.len == 0 and groups.len == 0) {
-        try p.printStyled(ctx.allocator, style.notice, "no tasks available\n", .{});
-        return;
-    }
-
-    try p.printStyled(ctx.allocator, style.list_title, "Tasks:", .{});
-
-    const root_width = maxSignatureWidth(file.tasks);
-
-    for (file.tasks) |task| {
-        try printListedTask(ctx, task, root_width);
-    }
-
-    for (file.groups) |group| {
-        p.indent();
-        defer p.detend();
-
-        //TODO: handle properly anonymous groups
-        try p.printStyled(
-            ctx.allocator,
-            style.group_name,
-            "\n[{s}]",
-            .{group.name orelse "<anonymous>"},
-        );
-
-        if (group.desc) |desc| {
-            try p.printStyled(ctx.allocator, style.group_desc, "  {s}", .{desc});
-        }
-
-        // each group is aligned on its own
-        const group_width = maxSignatureWidth(group.tasks);
-
-        for (group.tasks) |task| {
-            try printListedTask(ctx, task, group_width);
-        }
-    }
-
-    try p.print(ctx.allocator, "\n", .{});
+    try list_section.print(ctx, file);
 }
 
 // ---------------------------------------------------------------------------
@@ -310,7 +223,7 @@ fn optionLabel(a: std.mem.Allocator, arg: *ir.Argument) ![]const u8 {
     return a.dupe(u8, arg.name);
 }
 
-fn defaultText(a: std.mem.Allocator, arg: *ir.Argument) !?[]const u8 {
+pub fn defaultText(a: std.mem.Allocator, arg: *ir.Argument) !?[]const u8 {
     const def = arg.default orelse return null;
 
     if (def == .number) {
@@ -981,6 +894,8 @@ pub fn collectClose(allocator: std.mem.Allocator, file: *const ir.File, name: []
     var close: std.ArrayList([]const u8) = .empty;
 
     var matcher: lib.strings.Matcher = try .init(allocator, name, .{});
+    defer matcher.deinit();
+
     var it = file.taskIter();
 
     while (it.next()) |task| {
