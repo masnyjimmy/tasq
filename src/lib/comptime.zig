@@ -65,3 +65,17 @@ pub fn generateIndiceMap(comptime strings: []const []const u8) std.StaticStringM
 
     return .initComptime(kvs);
 }
+
+pub fn join(comptime strings: []const []const u8, comptime sep: []const u8) []const u8 {
+    var out: []const u8 = &.{};
+
+    inline for (strings, 0..) |s, idx| {
+        out = out ++ s;
+
+        if (idx != strings.len - 1) {
+            out = out ++ sep;
+        }
+    }
+
+    return out;
+}
